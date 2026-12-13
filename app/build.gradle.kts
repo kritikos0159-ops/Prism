@@ -20,12 +20,12 @@ room {
 
 android {
     namespace = "com.prism.music"
-    compileSdk = 35
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.prism.music"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 72
         versionName = "1.8.9.5"
         vectorDrawables { useSupportLibrary = true }
@@ -115,10 +115,16 @@ android {
 
     // Android 13+ lists Prism's languages (each values-xx folder) in the phone's own per-app language setting: since
     // 1.8.0 that list (xml/locales_config) comes from splitTranslations, as the build's own generator only reads src/.
-    // localeFilters requires a newer AGP; disabled for CI compatibility with AGP 8.7
-    // androidResources {
-    //     localeFilters += listOf(...)
-    // }
+    androidResources {
+        // Only Prism's own languages (1.8.0, #268): the libraries bring their few words in ~85, and every one of them
+        // costs ~19 KB of resources.arsc (which Android needs stored uncompressed) even where Prism shows English.
+        // A region is only kept when named (the libraries' own regional words for Prism's languages too).
+        localeFilters += listOf(
+            "en", "en-rGB", "en-rAU", "en-rCA", "en-rIN", "es", "es-rUS", "pt", "pt-rBR", "pt-rPT", "fr", "fr-rCA", "de",
+            "it", "nl", "sv", "pl", "cs", "ro", "hu", "el", "ru", "uk", "tr", "ar", "fa", "iw", "hi", "bn", "ur", "in",
+            "ms", "vi", "th", "fil", "tl", "ja", "ko", "zh", "zh-rCN", "zh-rTW", "zh-rHK",
+        )
+    }
 
     // res/ reaches the build through splitTranslations (below), which keeps the translations out of resources.arsc.
     sourceSets.getByName("main").res.directories.clear()
