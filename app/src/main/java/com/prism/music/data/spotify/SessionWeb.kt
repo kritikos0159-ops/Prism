@@ -106,6 +106,21 @@ class SessionWeb(
         }.getOrDefault(false)
 
         /**
+         * Plants an `sp_dc` the listener copied from a browser, on every Spotify host the session uses.
+         * Accepts the raw value or a `sp_dc=…` pair. False when it does not look like a session cookie.
+         */
+        fun plantSessionCookie(raw: String): Boolean {
+            val value = raw.trim().removePrefix("sp_dc=").trim()
+            if (!value.startsWith("AQ") || value.length < 20 || value.any { it.isWhitespace() }) return false
+            val cm = CookieManager.getInstance()
+            cm.setAcceptCookie(true)
+            val cookie = "sp_dc=$value; Path=/; Secure; Domain=.spotify.com"
+            for (host in COOKIE_HOSTS) cm.setCookie(host, cookie)
+            cm.flush()
+            return signedIn()
+        }
+
+        /**
          * Signs out on this phone: Spotify's cookies (each by name, for its host and for the whole site: the store has
          * no "this site only" clear, and the Google sign-in's cookies live in the same store) and the pages' storage.
          */

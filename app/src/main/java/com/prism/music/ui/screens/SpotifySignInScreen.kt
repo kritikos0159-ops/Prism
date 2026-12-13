@@ -23,10 +23,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -83,7 +85,12 @@ object SpotifySignIn {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SpotifyBeforeScreen(onSignIn: () -> Unit, onBack: () -> Unit) {
+fun SpotifyBeforeScreen(onSignIn: () -> Unit, onBack: () -> Unit, onDone: () -> Unit = onBack) {
+    val c = LocalContainer.current
+    var showCookie by remember { mutableStateOf(false) }
+    var cookie by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var cookieError by remember { mutableStateOf<String?>(null) }
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("spot_signin_before")) {
         TopAppBar(
             title = { Text(tr(R.string.spot_signin_title)) },
@@ -109,10 +116,65 @@ fun SpotifyBeforeScreen(onSignIn: () -> Unit, onBack: () -> Unit) {
             PrismButton(onClick = onSignIn, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("spot_signin_go")) {
                 Text(tr(R.string.sign_in))
             }
+            PrismTextButton(
+                onClick = { cookieError = null; showCookie = true },
+                modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("spot_signin_cookie"),
+            ) {
+                Text("Sign in with cookie")
+            }
             PrismTextButton(onClick = onBack, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("spot_signin_not_now")) {
                 Text(tr(R.string.not_now))
             }
         }
+    }
+    if (showCookie) {
+        AlertDialog(
+            onDismissRequest = { if (!busy) showCookie = false },
+            title = { Text("Sign in with sp_dc cookie") },
+            text = {
+                Column {
+                    Text("1. Open Spotify in a browser\n2. DevTools → Application → Cookies\n3. Copy sp_dc (starts with AQ)\n4. Paste it and press Sign in.")
+                    Spacer(Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = cookie,
+                        onValueChange = { cookie = it; cookieError = null },
+                        label = { Text("sp_dc") },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().testTag("spot_signin_cookie_field"),
+                    )
+                    if (cookieError != null) {
+                        Text(cookieError.orEmpty(), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            },
+            confirmButton = {
+                PrismTextButton(
+                    onClick = {
+                        if (busy) return@PrismTextButton
+                        if (!SessionWeb.plantSessionCookie(cookie)) {
+                            cookieError = "That is not an sp_dc value (it starts with AQ)."
+                            return@PrismTextButton
+                        }
+                        busy = true
+                        c.scope.launch(Dispatchers.Main) {
+                            val ok = c.spotify.sessionSignedIn()
+                            busy = false
+                            if (ok) {
+                                showCookie = false
+                                onDone()
+                            } else {
+                                cookieError = (c.spotify.connection.value as? Spotify.Connection.Failed)?.message
+                                    ?: "Spotify did not accept that cookie."
+                            }
+                        }
+                    },
+                    modifier = Modifier.testTag("spot_signin_cookie_go"),
+                ) { Text(if (busy) "…" else "Sign in") }
+            },
+            dismissButton = {
+                PrismTextButton(onClick = { if (!busy) showCookie = false }) { Text("Cancel") }
+            },
+        )
     }
 }
 

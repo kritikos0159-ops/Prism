@@ -693,6 +693,7 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                                 // something to start from.
                                 onAccount = { navController.navigate(Routes.ACCOUNT + "?onboarding=true") },
                                 onSkip = { navController.navigate(Routes.PICK_ARTISTS + "?onboarding=true") },
+                                onSpotify = { navController.navigate(Routes.SPOTIFY_BEFORE) },
                             )
                         }
                         composable(
@@ -811,6 +812,7 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                             com.prism.music.ui.screens.SpotifyBeforeScreen(
                                 onSignIn = { navController.navigate(Routes.SPOTIFY_LOGIN) },
                                 onBack = { navController.popBackStack() },
+                                onDone = { if (!navController.popBackStack(Routes.SPOTIFY_BEFORE, inclusive = true)) navController.popBackStack() },
                             )
                         }
                         composable(Routes.SPOTIFY_LOGIN) {

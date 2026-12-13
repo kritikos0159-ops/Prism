@@ -20,7 +20,12 @@ room {
 
 android {
     namespace = "com.prism.music"
-    compileSdk = 37
+    // API 37 is published as platforms;android-37.0. Without the minor level, Gradle looks for android-37 and the build fails.
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 0
+        }
+    }
 
     defaultConfig {
         applicationId = "com.prism.music"
