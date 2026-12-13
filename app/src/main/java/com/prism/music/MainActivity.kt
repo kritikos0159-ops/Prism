@@ -535,7 +535,7 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
         val onboardingPicker = (route?.startsWith(Routes.PICK_ARTISTS) == true || route?.startsWith(Routes.ACCOUNT) == true) &&
             backStack?.arguments?.getBoolean("onboarding") == true
         val showChrome = route != Routes.LOGIN && route != Routes.LOGIN_ADD && route != Routes.DISCORD_LOGIN &&
-            route != Routes.SPOTIFY_BEFORE && route != Routes.SPOTIFY_LOGIN && route != Routes.WELCOME && !onboardingPicker
+            route != Routes.SPOTIFY_BEFORE && route != Routes.SPOTIFY_LOGIN && route != Routes.SPOTIFY_PLAYER && route != Routes.WELCOME && !onboardingPicker
         val tabs = settings.navTabs.map { it.tab(settings.tabNames[it]) }
 
         val together by c.together.state.collectAsState()
@@ -815,8 +815,18 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                         }
                         composable(Routes.SPOTIFY_LOGIN) {
                             com.prism.music.ui.screens.SpotifyLoginScreen(
-                                // Signed in: back past "Before you sign in" to where the listener came from.
-                                onDone = { if (!navController.popBackStack(Routes.SPOTIFY_BEFORE, inclusive = true)) navController.popBackStack() },
+                                // Signed in: go to the full Spotify web player (Daily Mix, radio, etc.)
+                                onDone = {
+                                    navController.popBackStack(Routes.SPOTIFY_BEFORE, inclusive = true)
+                                    navController.navigate(Routes.SPOTIFY_PLAYER) {
+                                        launchSingleTop = true
+                                    }
+                                },
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+                        composable(Routes.SPOTIFY_PLAYER) {
+                            com.prism.music.ui.screens.SpotifyPlayerScreen(
                                 onBack = { navController.popBackStack() },
                             )
                         }

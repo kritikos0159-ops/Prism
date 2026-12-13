@@ -38,6 +38,8 @@ object Routes {
     const val SPOTIFY_BEFORE = "spotify_before"
     /** Spotify's own sign-in page (read-only session). */
     const val SPOTIFY_LOGIN = "spotify_login"
+    /** Full Spotify web player (Daily Mix, radio, etc.) after connection. */
+    const val SPOTIFY_PLAYER = "spotify_player"
     const val DOWNLOADS = "downloads"
     const val LOCAL = "local"
     const val MOODS = "moods"
