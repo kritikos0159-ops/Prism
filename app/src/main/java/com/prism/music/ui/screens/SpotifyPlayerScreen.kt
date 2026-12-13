@@ -1,43 +1,37 @@
 package com.prism.music.ui.screens
 
-import android.annotation.SuppressLint
 import android.view.ViewGroup
-import android.webkit.CookieManager
-import android.webkit.WebSettings
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import app.myspoti.host.android.WebPlayerHost
 
 /**
- * Full Spotify web player in a WebView.
- * After the user signs in (sp_dc cookie or normal login), this shows Daily Mix,
- * radio, liked songs, recommendations etc. exactly as the official web player does.
+ * Full Spotify web player using MySpoti's WebPlayerHost.
+ * After sign-in this shows the official player UI (Daily Mix, radio, liked songs, etc.)
+ * with the same bridge / ad-block behavior as MySpoti.
  */
-@SuppressLint("SetJavaScriptEnabled")
 @Composable
 fun SpotifyPlayerScreen(onBack: () -> Unit = {}) {
+    val context = LocalContext.current
+    val host = remember { WebPlayerHost(context.applicationContext) }
+
+    DisposableEffect(host) {
+        onDispose { /* host manages its own lifecycle */ }
+    }
+
     AndroidView(
         modifier = Modifier.fillMaxSize(),
-        factory = { context ->
-            WebView(context).apply {
+        factory = {
+            host.view.apply {
                 layoutParams = ViewGroup.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
-                settings.apply {
-                    javaScriptEnabled = true
-                    domStorageEnabled = true
-                    databaseEnabled = true
-                    mediaPlaybackRequiresUserGesture = false
-                    userAgentString = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-                }
-                CookieManager.getInstance().setAcceptCookie(true)
-                CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                webViewClient = WebViewClient()
-                loadUrl("https://open.spotify.com/")
             }
         }
     )

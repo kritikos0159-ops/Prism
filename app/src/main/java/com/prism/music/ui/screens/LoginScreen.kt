@@ -427,7 +427,7 @@ private val DISCORD_HOOK_JS = """
 """.trimIndent()
 
 @Composable
-fun WelcomeScreen(onSignIn: () -> Unit, onAccount: () -> Unit, onSkip: () -> Unit) {
+fun WelcomeScreen(onSignIn: () -> Unit, onAccount: () -> Unit, onSkip: () -> Unit, onSpotify: () -> Unit = {}) {
     val t = rememberInfiniteTransition(label = "welcome")
     val a by t.animateFloat(0f, (Math.PI * 2).toFloat(), infiniteRepeatable(tween(16_000, easing = LinearEasing)), label = "a")
     Box(Modifier.fillMaxSize().background(Color(0xFF07060C))) {
@@ -469,6 +469,10 @@ fun WelcomeScreen(onSignIn: () -> Unit, onAccount: () -> Unit, onSkip: () -> Uni
             )
             com.prism.music.ui.components.PrismOutlinedButton(onClick = onSignIn, Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 52.dp), shape = RoundedCornerShape(18.dp)) {
                 Text(tr(R.string.sign_in_with_google), color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+            // Spotify sign-in
+            com.prism.music.ui.components.PrismTextButton(onClick = onSpotify, Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                Text("Σύνδεση με Spotify", color = Color.White.copy(alpha = 0.8f))
             }
             PrismTextButton(onClick = onSkip, Modifier.fillMaxWidth().padding(top = 4.dp)) {
                 Text(tr(R.string.skip_for_now), color = Color.White.copy(alpha = 0.8f))

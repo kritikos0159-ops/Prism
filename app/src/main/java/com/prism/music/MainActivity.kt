@@ -693,6 +693,7 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                                 // something to start from.
                                 onAccount = { navController.navigate(Routes.ACCOUNT + "?onboarding=true") },
                                 onSkip = { navController.navigate(Routes.PICK_ARTISTS + "?onboarding=true") },
+                                onSpotify = { navController.navigate(Routes.SPOTIFY_BEFORE) },
                             )
                         }
                         composable(
