@@ -221,6 +221,16 @@ androidComponents {
 }
 
 dependencies {
+    // MySpoti host-android dependencies
+    implementation("androidx.webkit:webkit:1.14.0")
+    implementation("androidx.media:media:1.7.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp-brotli:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp-zstd:4.12.0")
+    implementation("com.google.android.gms:play-services-cronet:18.1.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
