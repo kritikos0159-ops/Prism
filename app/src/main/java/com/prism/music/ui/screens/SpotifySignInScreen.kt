@@ -83,7 +83,9 @@ object SpotifySignIn {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SpotifyBeforeScreen(onSignIn: () -> Unit, onBack: () -> Unit) {
+fun SpotifyBeforeScreen(onSignIn: () -> Unit, onBack: () -> Unit, onCookie: (String) -> Unit = {}) {
+    var cookie by remember { mutableStateOf("") }
+    val cookieOk = com.prism.music.data.spotify.SpotifyCookies.extract(cookie) != null
     Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).testTag("spot_signin_before")) {
         TopAppBar(
             title = { Text(tr(R.string.spot_signin_title)) },
@@ -106,7 +108,22 @@ fun SpotifyBeforeScreen(onSignIn: () -> Unit, onBack: () -> Unit) {
             Modifier.align(Alignment.CenterHorizontally).widthIn(max = 520.dp).fillMaxWidth()
                 .navigationBarsPadding().padding(horizontal = 24.dp, vertical = 12.dp),
         ) {
-            PrismButton(onClick = onSignIn, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("spot_signin_go")) {
+            androidx.compose.material3.OutlinedTextField(
+                value = cookie,
+                onValueChange = { cookie = it },
+                modifier = Modifier.fillMaxWidth().testTag("spot_cookie"),
+                singleLine = true,
+                label = { Text("sp_dc cookie") },
+                placeholder = { Text("Επικόλλησε το sp_dc") },
+            )
+            PrismButton(
+                onClick = { onCookie(cookie) },
+                enabled = cookieOk,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp).testTag("spot_cookie_go"),
+            ) {
+                Text("Άνοιγμα Spotify")
+            }
+            PrismButton(onClick = onSignIn, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 52.dp).testTag("spot_signin_go")) {
                 Text(tr(R.string.sign_in))
             }
             PrismTextButton(onClick = onBack, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag("spot_signin_not_now")) {

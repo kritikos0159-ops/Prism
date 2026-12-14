@@ -457,6 +457,7 @@ fun HomeScreen(bottomPadding: androidx.compose.ui.unit.Dp) {
     ) {
         LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = bottomPadding + 16.dp)) {
             item { HomeTopBar() }
+            item(key = "spotify_web") { SpotifyWebEntry() }
             item(key = "update") { UpdateBanner() }
             // 1.8.8 (plan-tour.md D11): neither offer while a new install's First steps is still to come.
             item(key = "performance") { if (!com.prism.music.ui.tour.FirstSteps.offersWait()) PerformanceOffer() }
@@ -787,6 +788,37 @@ private fun HomeTopRow(greeting: String, today: String, showGreeting: Boolean) {
         com.prism.music.ui.screens.ProfilePicture(
             Modifier.size(42.dp).then(settingsMark?.mark ?: Modifier).clickable(onClickLabel = tr(R.string.settings)) { nav.go(Routes.SETTINGS) }, description = tr(R.string.settings),
         )
+    }
+}
+
+/** Opens Spotify's web player. After sign-in, Prism's tabs are replaced by Spotify's own menu. */
+@Composable
+private fun SpotifyWebEntry() {
+    val nav = LocalNavigator.current
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val signed = remember { com.prism.music.data.spotify.SessionWeb.signedIn() }
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)
+            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
+            .clickable {
+                if (signed || com.prism.music.data.spotify.SessionWeb.signedIn()) {
+                    com.prism.music.data.spotify.SpotifyCookies.setShell(context, true)
+                    nav.go(Routes.SPOTIFY_PLAYER)
+                } else nav.go(Routes.SPOTIFY_BEFORE)
+            }
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .testTag("spotify_home_entry"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(if (signed) "Spotify" else "Σύνδεση με Spotify", style = MaterialTheme.typography.titleMedium)
+            Text(
+                if (signed) "Daily Mix, ραδιόφωνο, βιβλιοθήκη" else "Άνοιξε το Spotify όπως στο web",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text("›", style = MaterialTheme.typography.titleLarge)
     }
 }
 

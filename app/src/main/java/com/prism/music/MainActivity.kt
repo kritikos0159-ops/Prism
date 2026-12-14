@@ -557,7 +557,10 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
         // Decided once: the tab Prism opens on is the root every other tab sits on, and the welcome
         // screen is a real destination, so signing in from it navigates inside a graph that already exists.
         val root = remember { (settings.startTab.takeIf { it in settings.navTabs } ?: settings.navTabs.first()).tab().route }
-        val start = remember { if (!settings.onboarded && !settings.isLoggedIn) Routes.WELCOME else root }
+        val start = remember {
+            val shell = com.prism.music.data.spotify.SpotifyCookies.shellOn(context)
+            if (shell) Routes.SPOTIFY_PLAYER else if (!settings.onboarded && !settings.isLoggedIn) Routes.WELCOME else root
+        }
         val goRoot: () -> Unit = {
             navController.navigate(root) {
                 popUpTo(navController.graph.id) { inclusive = true }
@@ -812,12 +815,20 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                             com.prism.music.ui.screens.SpotifyBeforeScreen(
                                 onSignIn = { navController.navigate(Routes.SPOTIFY_LOGIN) },
                                 onBack = { navController.popBackStack() },
+                                onCookie = { raw ->
+                                    if (com.prism.music.data.spotify.SpotifyCookies.plant(raw)) {
+                                        com.prism.music.data.spotify.SpotifyCookies.setShell(context, true)
+                                        navController.popBackStack(Routes.SPOTIFY_BEFORE, inclusive = true)
+                                        navController.navigate(Routes.SPOTIFY_PLAYER) { launchSingleTop = true }
+                                    }
+                                },
                             )
                         }
                         composable(Routes.SPOTIFY_LOGIN) {
                             com.prism.music.ui.screens.SpotifyLoginScreen(
-                                // Signed in: go to the full Spotify web player (Daily Mix, radio, etc.)
+                                // Signed in: Spotify's own menu (Daily Mix, radio, library) replaces Prism's.
                                 onDone = {
+                                    com.prism.music.data.spotify.SpotifyCookies.setShell(context, true)
                                     navController.popBackStack(Routes.SPOTIFY_BEFORE, inclusive = true)
                                     navController.navigate(Routes.SPOTIFY_PLAYER) {
                                         launchSingleTop = true
@@ -828,7 +839,10 @@ private fun PrismRoot(deepLink: MutableStateFlow<Uri?>) {
                         }
                         composable(Routes.SPOTIFY_PLAYER) {
                             com.prism.music.ui.screens.SpotifyPlayerScreen(
-                                onBack = { navController.popBackStack() },
+                                onBack = {
+                                    com.prism.music.data.spotify.SpotifyCookies.setShell(context, false)
+                                    goRoot()
+                                },
                             )
                         }
                         composable(Routes.LOGIN_ADD) {
